@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="manifest" href="./manifest.json">
+<title>Охотник тренируется</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0d0d0d;
+    color: #e8e0d0;
+    font-family: Georgia, serif;
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: #555;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: normal;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .date-line {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 28px;
+  }
+
+  /* Nav */
+  .nav {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 28px;
+  }
+
+  .nav button {
+    background: transparent;
+    color: #555;
+    border: 1px solid #333;
+    padding: 6px 16px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+
+  .nav button.active {
+    background: #e8e0d0;
+    color: #0d0d0d;
+    border-color: #e8e0d0;
+  }
+
+  /* Exercise cards */
+  .exercise-card {
+    background: #141414;
+    border: 1px solid #222;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    transition: border-color 0.15s;
+  }
+
+  .exercise-card.done {
+    background: #1a1a1a;
+    border-color: #2a2a2a;
+  }
+
+  .exercise-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .exercise-name {
+    font-size: 16px;
+    color: #e8e0d0;
+  }
+
+  .exercise-name.done {
+    color: #555;
+    text-decoration: line-through;
+  }
+
+  .exercise-sessions {
+    font-size: 12px;
+    color: #555;
+    margin-top: 3px;
+  }
+
+  .target-display {
+    text-align: right;
+  }
+
+  .target-number {
+    font-size: 32px;
+    font-weight: normal;
+    color: #e8e0d0;
+    line-height: 1;
+  }
+
+  .target-number.done { color: #444; }
+
+  .target-unit {
+    font-size: 11px;
+    color: #555;
+    margin-top: 2px;
+  }
+
+  /* Input row */
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .input-row label {
+    font-size: 12px;
+    color: #666;
+    white-space: nowrap;
+  }
+
+  .input-row input {
+    background: #0d0d0d;
+    border: 1px solid #333;
+    color: #e8e0d0;
+    font-family: inherit;
+    font-size: 16px;
+    padding: 6px 10px;
+    width: 80px;
+    text-align: center;
+    outline: none;
+  }
+
+  .input-row input:focus {
+    border-color: #666;
+  }
+
+  .input-row span {
+    font-size: 12px;
+    color: #555;
+  }
+
+  .done-mark {
+    font-size: 22px;
+    color: #3a5a3a;
+    margin-left: 8px;
+  }
+
+  /* Save button */
+  .save-btn {
+    width: 100%;
+    padding: 14px;
+    background: #e8e0d0;
+    color: #0d0d0d;
+    border: none;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 16px;
+    transition: opacity 0.15s;
+  }
+
+  .save-btn:disabled {
+    background: #1a1a1a;
+    color: #444;
+    cursor: default;
+  }
+
+  /* All done banner */
+  .all-done {
+    text-align: center;
+    padding: 20px;
+    color: #3a5a3a;
+    font-size: 13px;
+    letter-spacing: 2px;
+    border: 1px solid #1a2a1a;
+    margin-top: 16px;
+    text-transform: uppercase;
+  }
+
+  /* Next targets */
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #444;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid #1e1e1e;
+  }
+
+  .next-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 13px;
+    color: #555;
+  }
+
+  .next-val { color: #6a6a30; }
+
+  /* History */
+  .history-entry {
+    margin-bottom: 16px;
+    padding: 16px;
+    background: #141414;
+    border: 1px solid #1e1e1e;
+  }
+
+  .history-date {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #555;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .history-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 13px;
+  }
+
+  .history-row.empty { color: #333; }
+  .history-row.filled { color: #e8e0d0; }
+
+  .empty-history {
+    color: #444;
+    font-size: 14px;
+    text-align: center;
+    padding: 40px 0;
+  }
+
+  /* Settings */
+  .settings-card {
+    background: #141414;
+    border: 1px solid #222;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+
+  .settings-card h3 {
+    font-size: 15px;
+    font-weight: normal;
+    margin-bottom: 14px;
+    color: #e8e0d0;
+  }
+
+  .settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 13px;
+    color: #888;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .settings-row:last-child { border-bottom: none; }
+
+  .settings-row input {
+    background: #0d0d0d;
+    border: 1px solid #333;
+    color: #e8e0d0;
+    font-family: inherit;
+    font-size: 14px;
+    padding: 4px 8px;
+    width: 70px;
+    text-align: center;
+    outline: none;
+  }
+
+  .settings-row input:focus { border-color: #666; }
+
+  .reset-btn {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: #8b2020;
+    border: 1px solid #3a1010;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+
+<div class="eyebrow">ЛИЧНЫЙ ТРЕНЕР</div>
+<h1>Охотник тренируется</h1>
+<div class="date-line" id="dateLine"></div>
+
+<div class="nav">
+  <button class="active" onclick="showView('today')">Сегодня</button>
+  <button onclick="showView('history')">История</button>
+  <button onclick="showView('settings')">Настройки</button>
+</div>
+
+<div id="view-today"></div>
+<div id="view-history" style="display:none"></div>
+<div id="view-settings" style="display:none"></div>
+
+<script>
+// ─── State ───────────────────────────────────────────────
+const DEFAULT_EXERCISES = [
+  { id: "pullups", name: "Подтягивания", unit: "повт", type: "reps", startValue: 3, increment: 1, incrementEvery: 2 },
+  { id: "plank",   name: "Планка",        unit: "сек",  type: "time", startValue: 20, increment: 5, incrementEvery: 1 },
+  { id: "pushups", name: "Отжимания",     unit: "повт", type: "reps", startValue: 5, increment: 1, incrementEvery: 2 },
+];
+
+function load(key, def) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; }
+}
+
+function save(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+let exercises = load("exercises", DEFAULT_EXERCISES);
+let log = load("workout_log", {});
+let completedSessions = load("completed_sessions", {});
+let currentView = "today";
+let todayInputs = {}; // exerciseId -> number entered
+
+// ─── Helpers ─────────────────────────────────────────────
+function today() { return new Date().toISOString().slice(0, 10); }
+
+function getTarget(ex) {
+  const sessions = completedSessions[ex.id] || 0;
+  const increments = Math.floor(sessions / ex.incrementEvery);
+  return ex.startValue + increments * ex.increment;
+}
+
+function getNextTarget(ex) {
+  const sessions = (completedSessions[ex.id] || 0) + ex.incrementEvery;
+  const increments = Math.floor(sessions / ex.incrementEvery);
+  return ex.startValue + increments * ex.increment;
+}
+
+function todayLog() { return log[today()] || {}; }
+
+// ─── Views ───────────────────────────────────────────────
+function showView(v) {
+  currentView = v;
+  document.querySelectorAll(".nav button").forEach((b, i) => {
+    b.classList.toggle("active", ["today","history","settings"][i] === v);
+  });
+  document.getElementById("view-today").style.display = v === "today" ? "" : "none";
+  document.getElementById("view-history").style.display = v === "history" ? "" : "none";
+  document.getElementById("view-settings").style.display = v === "settings" ? "" : "none";
+  if (v === "today") renderToday();
+  if (v === "history") renderHistory();
+  if (v === "settings") renderSettings();
+}
+
+function renderToday() {
+  const tl = todayLog();
+  const allDone = exercises.every(ex => tl[ex.id] !== undefined);
+  let html = "";
+
+  exercises.forEach(ex => {
+    const done = tl[ex.id] !== undefined;
+    const target = getTarget(ex);
+    const sessions = completedSessions[ex.id] || 0;
+    const inputVal = todayInputs[ex.id] !== undefined ? todayInputs[ex.id] : (done ? tl[ex.id] : target);
+
+    html += `
+      <div class="exercise-card ${done ? 'done' : ''}">
+        <div class="exercise-header">
+          <div>
+            <div class="exercise-name ${done ? 'done' : ''}">${ex.name}</div>
+            <div class="exercise-sessions">${sessions} тренировок · цель ${target} ${ex.unit}</div>
+          </div>
+          <div class="target-display">
+            <div class="target-number ${done ? 'done' : ''}">${target}</div>
+            <div class="target-unit">${ex.unit}</div>
+          </div>
+        </div>
+        ${!done ? `
+          <div class="input-row">
+            <label>Сделал:</label>
+            <input type="number" min="0" max="999"
+              value="${todayInputs[ex.id] !== undefined ? todayInputs[ex.id] : target}"
+              onchange="setInput('${ex.id}', this.value)"
+              oninput="setInput('${ex.id}', this.value)"
+            >
+            <span>${ex.unit}</span>
+          </div>
+        ` : `
+          <div class="input-row">
+            <span style="color:#555">Выполнено: ${tl[ex.id]} ${ex.unit}</span>
+            <span class="done-mark">✓</span>
+          </div>
+        `}
+      </div>
+    `;
+  });
+
+  if (!allDone) {
+    html += `<button class="save-btn" onclick="saveToday()">Сохранить тренировку</button>`;
+  } else {
+    html += `<div class="all-done">Сделано · Хирон недоволен</div>`;
+  }
+
+  // Next targets
+  html += `<div class="section-label">Следующая цель</div>`;
+  exercises.forEach(ex => {
+    const cur = getTarget(ex);
+    const nxt = getNextTarget(ex);
+    html += `
+      <div class="next-row">
+        <span>${ex.name}</span>
+        <span>${cur} → <span class="next-val">${nxt}</span> ${ex.unit}</span>
+      </div>
+    `;
+  });
+
+  document.getElementById("view-today").innerHTML = html;
+}
+
+function setInput(id, val) {
+  todayInputs[id] = parseInt(val) || 0;
+}
+
+function saveToday() {
+  const tl = { ...todayLog(), date: today() };
+  const newSessions = { ...completedSessions };
+
+  exercises.forEach(ex => {
+    if (tl[ex.id] === undefined) {
+      const val = todayInputs[ex.id] !== undefined ? todayInputs[ex.id] : getTarget(ex);
+      tl[ex.id] = val;
+      newSessions[ex.id] = (newSessions[ex.id] || 0) + 1;
+    }
+  });
+
+  log[today()] = tl;
+  completedSessions = newSessions;
+  todayInputs = {};
+
+  save("workout_log", log);
+  save("completed_sessions", completedSessions);
+  renderToday();
+}
+
+function renderHistory() {
+  const dates = Object.keys(log).sort().reverse().slice(0, 20);
+  let html = "";
+
+  if (dates.length === 0) {
+    html = `<div class="empty-history">Пока пусто. Начни тренироваться.</div>`;
+  } else {
+    dates.forEach(date => {
+      const entry = log[date];
+      html += `<div class="history-entry"><div class="history-date">${date}</div>`;
+      exercises.forEach(ex => {
+        const val = entry[ex.id];
+        html += `
+          <div class="history-row ${val !== undefined ? 'filled' : 'empty'}">
+            <span>${ex.name}</span>
+            <span>${val !== undefined ? val + ' ' + ex.unit : '—'}</span>
+          </div>
+        `;
+      });
+      html += `</div>`;
+    });
+  }
+
+  document.getElementById("view-history").innerHTML = html;
+}
+
+function renderSettings() {
+  let html = "";
+
+  exercises.forEach((ex, i) => {
+    html += `
+      <div class="settings-card">
+        <h3>${ex.name}</h3>
+        <div class="settings-row">
+          <span>Начальное значение</span>
+          <input type="number" value="${ex.startValue}" onchange="updateEx(${i}, 'startValue', this.value)">
+        </div>
+        <div class="settings-row">
+          <span>Прибавлять каждые N тренировок</span>
+          <input type="number" value="${ex.incrementEvery}" onchange="updateEx(${i}, 'incrementEvery', this.value)">
+        </div>
+        <div class="settings-row">
+          <span>Прибавлять по</span>
+          <input type="number" value="${ex.increment}" onchange="updateEx(${i}, 'increment', this.value)">
+        </div>
+        <div class="settings-row">
+          <span>Текущий прогресс (тренировок)</span>
+          <input type="number" value="${completedSessions[ex.id] || 0}" onchange="updateSessions('${ex.id}', this.value)">
+        </div>
+      </div>
+    `;
+  });
+
+  html += `<button class="reset-btn" onclick="resetAll()">Сбросить всё</button>`;
+
+  document.getElementById("view-settings").innerHTML = html;
+}
+
+function updateEx(i, field, val) {
+  exercises[i][field] = parseInt(val) || 0;
+  save("exercises", exercises);
+}
+
+function updateSessions(id, val) {
+  completedSessions[id] = parseInt(val) || 0;
+  save("completed_sessions", completedSessions);
+}
+
+function resetAll() {
+  if (!confirm("Сбросить весь прогресс? Это нельзя отменить.")) return;
+  log = {};
+  completedSessions = {};
+  exercises = JSON.parse(JSON.stringify(DEFAULT_EXERCISES));
+  save("workout_log", log);
+  save("completed_sessions", completedSessions);
+  save("exercises", exercises);
+  renderSettings();
+}
+
+// ─── Init ─────────────────────────────────────────────────
+const now = new Date();
+const weekDays = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+document.getElementById("dateLine").textContent =
+  today() + " · " + weekDays[now.getDay()];
+
+renderToday();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
